@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlogForge AI v2 — by Nayyab Malik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ HEADER ═══════════════════════════════════════════════════════════ -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">✍️</div>
+      <div class="logo-text">Blog<span>Forge</span> AI <span class="v2-tag">v2</span></div>
+    </div>
+    <div class="header-right">
+      <div class="author-tag">by Nayyab Malik</div>
+    </div>
+  </header>
+
+  <!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+  <div class="hero">
+    <h1>Write Smarter, Publish Faster.</h1>
+    <p>An agentic pipeline that researches the web, plans, writes sections in parallel — all in one flow.</p>
+  </div>
+
+  <!-- ══ INPUT CARD ════════════════════════════════════════════════════════ -->
+  <div class="card" id="inputCard">
+    <div class="card-title">Blog Topic</div>
+    <textarea class="topic-input" id="topicInput"
+      placeholder="e.g. The evolution of agentic AI from 2024 to 2026…" rows="3"></textarea>
+
+    <div class="config-grid">
+      <div class="config-item">
+        <label>Research Mode</label>
+        <select class="config-select" id="modeSelect">
+          <option value="auto">🤖 Auto (router decides)</option>
+          <option value="closed">📚 Closed Book</option>
+          <option value="hybrid">🔀 Hybrid</option>
+          <option value="open_book">🌐 Open Book</option>
+        </select>
+      </div>
+      <div class="config-item">
+        <label>Blog Type</label>
+        <select class="config-select" id="blogKind">
+          <option value="auto">Auto-detect</option>
+          <option value="explainer">Explainer</option>
+          <option value="tutorial">Tutorial</option>
+          <option value="news_roundup">News Roundup</option>
+          <option value="comparison">Comparison</option>
+          <option value="system_design">System Design</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" onclick="runPipeline()">
+      <div class="btn-inner"><span>✦</span><span>Generate Blog</span></div>
+    </button>
+  </div>
+
+  <!-- ══ PROGRESS BAR ══════════════════════════════════════════════════════ -->
+  <div class="progress-bar-wrap" id="progressWrap">
+    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    <div class="progress-label" id="progressLabel">Initialising…</div>
+  </div>
+
+  <!-- ══ PIPELINE VISUALIZER ═══════════════════════════════════════════════ -->
+  <div class="card pipeline-card">
+
+    <!-- Row 1: main pipeline nodes -->
+    <div class="pipeline-header">
+      <div class="card-title" style="margin-bottom:0">Pipeline</div>
+      <div id="pipelineStatus" class="pipeline-status-badge">idle</div>
+    </div>
+
+    <div class="pipeline-row" id="pipelineRow1">
+      <!-- Router -->
+      <div class="pipe-node" id="pn-router">
+        <div class="pipe-dot waiting" id="node-router">🧭</div>
+        <div class="pipe-label">1. Router</div>
+      </div>
+      <div class="pipe-connector" id="conn-1"></div>
+
+      <!-- Research -->
+      <div class="pipe-node" id="pn-research">
+        <div class="pipe-dot waiting" id="node-research">🔍</div>
+        <div class="pipe-label">2. Research</div>
+      </div>
+      <div class="pipe-connector" id="conn-2"></div>
+
+      <!-- Orchestrator -->
+      <div class="pipe-node" id="pn-orchestrator">
+        <div class="pipe-dot waiting" id="node-orchestrator">🗂️</div>
+        <div class="pipe-label">3. Planner</div>
+      </div>
+      <div class="pipe-connector" id="conn-3"></div>
+
+      <!-- Workers -->
+      <div class="pipe-node" id="pn-workers">
+        <div class="pipe-dot waiting" id="node-workers">⚡</div>
+        <div class="pipe-label">4. Workers</div>
+      </div>
+      <div class="pipe-connector" id="conn-4"></div>
+
+      <!-- Merge -->
+      <div class="pipe-node" id="pn-merge">
+        <div class="pipe-dot waiting" id="node-merge">🔗</div>
+        <div class="pipe-label">5. Merge</div>
+      </div>
+      <div class="pipe-connector" id="conn-5"></div>
+
+      <!-- Finalise -->
+      <div class="pipe-node" id="pn-finalise">
+        <div class="pipe-dot waiting" id="node-finalise">✅</div>
+        <div class="pipe-label">6. Finalise</div>
+      </div>
+    </div>
+
+    <!-- Row 2: parallel workers -->
+    <div id="workerDots" style="display:none; margin-top:20px; padding-top:16px; border-top: 1px solid var(--border);">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:10px;">
+        ⚡ Parallel section workers
+      </div>
+      <div class="workers-fanout" id="workerGrid"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ TERMINAL LOG ═══════════════════════════════════════════════════════ -->
+  <div class="terminal" id="terminal">
+    <div class="terminal-bar">
+      <div class="term-dot"></div><div class="term-dot"></div><div class="term-dot"></div>
+      <div class="term-title">blogforge.agent — pipeline logs</div>
+    </div>
+    <div class="terminal-body" id="terminalBody"></div>
+  </div>
+
+  <!-- ══ EVIDENCE ══════════════════════════════════════════════════════════ -->
+  <div class="evidence-section" id="evidenceSection">
+    <div class="card-title" style="margin-bottom:16px">Research Evidence</div>
+    <div class="evidence-grid" id="evidenceGrid"></div>
+  </div>
+
+  <!-- ══ PLAN ══════════════════════════════════════════════════════════════ -->
+  <div class="plan-display" id="planDisplay">
+    <div class="card-title" style="margin-bottom:16px">Blog Plan</div>
+    <div class="plan-meta" id="planMeta"></div>
+    <div class="sections-list" id="sectionsList"></div>
+  </div>
+
+  <!-- ══ RESULT ════════════════════════════════════════════════════════════ -->
+  <div class="result-section" id="resultSection">
+    <div class="result-header">
+      <div class="card-title" style="margin-bottom:0">Generated Blog</div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+        <div class="result-tabs">
+          <button class="tab-btn active" onclick="switchTab('rendered',this)">Preview</button>
+          <button class="tab-btn" onclick="switchTab('raw',this)">Markdown</button>
+        </div>
+        <button class="btn-copy" id="copyBtn" onclick="copyResult()">📋 Copy</button>
+        <button class="btn-copy" id="downloadBtn" onclick="downloadResult()">⬇️ Download .md</button>
+      </div>
+    </div>
+
+    <div class="output-box">
+      <div class="output-rendered" id="outputRendered"></div>
+      <div class="output-raw"      id="outputRaw"></div>
+    </div>
+
+    <div class="stats-row" id="statsRow"></div>
+  </div>
+
+  <!-- ══ FOOTER ════════════════════════════════════════════════════════════ -->
+  <footer>
+    <div class="footer-text">
+      BlogForge AI v2 · Designed &amp; Built by <span>Nayyab Malik</span> ·
+    </div>
+  </footer>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
